@@ -85,7 +85,6 @@ export function RiskDashboard({ analysis, onReset }: Props) {
                 filter === severity
                   ? {
                       backgroundColor: muted,
-                      ringColor: border,
                       borderColor: border,
                     }
                   : {}

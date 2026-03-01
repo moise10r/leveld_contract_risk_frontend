@@ -1,4 +1,7 @@
-import { ContractSummary, RiskSeverity } from '@/lib/types';
+'use client';
+
+import { useState } from 'react';
+import { ContractSummary } from '@/lib/types';
 
 interface Props {
   summary: ContractSummary;
@@ -15,6 +18,15 @@ const SIGNAL_CONFIG = {
 
 export function RiskSummary({ summary, fileName, clauseCount }: Props) {
   const signal = SIGNAL_CONFIG[summary.signalRecommendation];
+  const [expandedThemes, setExpandedThemes] = useState<Set<number>>(new Set());
+
+  const toggleTheme = (i: number) => {
+    setExpandedThemes((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i); else next.add(i);
+      return next;
+    });
+  };
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -48,15 +60,25 @@ export function RiskSummary({ summary, fileName, clauseCount }: Props) {
           <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)] mb-3">
             Key Risk Themes
           </p>
-          <div className="flex flex-wrap gap-2">
-            {summary.keyThemes.map((theme, i) => (
-              <span
-                key={i}
-                className="text-sm px-3 py-1.5 rounded-full bg-[var(--color-bg-elevated)] text-[var(--color-text-secondary)] border border-[var(--color-border)] transition-all duration-150 hover:border-border-hover hover:text-text-primary hover:bg-bg-card select-none"
-              >
-                {theme}
-              </span>
-            ))}
+          <div className="flex flex-wrap gap-2 min-w-0">
+            {summary.keyThemes.map((theme, i) => {
+              const expanded = expandedThemes.has(i);
+              return (
+                <span
+                  key={i}
+                  onClick={() => toggleTheme(i)}
+                  title={!expanded ? theme : undefined}
+                  className={[
+                    'min-w-0 text-sm px-3 py-1.5 bg-bg-elevated text-text-secondary border border-border transition-all duration-150 hover:border-border-hover hover:text-text-primary hover:bg-bg-card select-none cursor-pointer',
+                    expanded
+                      ? 'rounded-2xl max-w-full break-words'
+                      : 'rounded-full max-w-44 truncate',
+                  ].join(' ')}
+                >
+                  {theme}
+                </span>
+              );
+            })}
           </div>
         </div>
       )}
