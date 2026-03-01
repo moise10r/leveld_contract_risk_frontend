@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { ContractAnalysis, PipelineStage, ProgressEvent } from '@/lib/types';
 import { submitContract, subscribeToProgress } from '@/lib/api';
 
@@ -30,6 +31,8 @@ export function useAnalysis() {
   const [state, setState] = useState<AnalysisState>(INITIAL_STATE);
   const cleanupRef = useRef<(() => void) | null>(null);
 
+  const submitMutation = useMutation({ mutationFn: submitContract });
+
   const reset = useCallback(() => {
     cleanupRef.current?.();
     setState(INITIAL_STATE);
@@ -39,7 +42,7 @@ export function useAnalysis() {
     setState({ ...INITIAL_STATE, phase: 'uploading', stageMessage: 'Uploading document…' });
 
     try {
-      const { analysisId } = await submitContract(payload);
+      const { analysisId } = await submitMutation.mutateAsync(payload);
 
       setState((prev) => ({
         ...prev,
