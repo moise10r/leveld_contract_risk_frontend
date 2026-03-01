@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { ContractAnalysis, PipelineStage, ProgressEvent } from '@/lib/types';
+import { ContractAnalysis, PipelineStage, ProgressEvent, RiskClause } from '@/lib/types';
 import { subscribeToProgress, getAnalysis } from '@/lib/api';
 import { AnalysisProgress } from '@/components/analysis/AnalysisProgress';
+import { ClauseCard } from '@/components/analysis/ClauseCard';
 import { RiskDashboard } from '@/components/analysis/RiskDashboard';
 
 type PagePhase = 'loading' | 'complete' | 'error';
@@ -22,6 +23,7 @@ export default function AnalysisPage() {
   const [fileName, setFileName] = useState('contract');
   const [result, setResult] = useState<ContractAnalysis | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [streamingClauses, setStreamingClauses] = useState<RiskClause[]>([]);
 
   const cleanupRef = useRef<(() => void) | null>(null);
 
@@ -35,12 +37,14 @@ export default function AnalysisPage() {
           setProgress(event.progress);
           setStage(event.stage);
           setMessage(event.message);
+        } else if (event.event === 'clause' && event.clause) {
+          setStreamingClauses((prev) => [...prev, event.clause!]);
         } else if (event.event === 'complete' && event.data) {
           setResult(event.data);
           setFileName(event.data.fileName);
           setPhase('complete');
         } else if (event.event === 'error') {
-          setError(event.error ?? 'Analysis failed');
+          setError(event.error ?? 'An unknown error occurred during analysis');
           setPhase('error');
         }
       },
@@ -80,21 +84,37 @@ export default function AnalysisPage() {
           </div>
         </nav>
 
-        <main className="flex-1 flex flex-col items-center justify-center px-4 py-16">
-          <div className="w-full max-w-lg text-center mb-12">
-            <h1 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2">
-              Analysing Your Contract
-            </h1>
-            <p className="text-[var(--color-text-secondary)] text-sm">
-              Our AI pipeline is reviewing every clause. This takes 30–90 seconds.
-            </p>
+        <main className="flex-1 px-4 py-12">
+          <div className="max-w-3xl mx-auto">
+            <div className="text-center mb-10">
+              <h1 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2">
+                Analysing Your Contract
+              </h1>
+              <p className="text-[var(--color-text-secondary)] text-sm">
+                Our AI pipeline is reviewing every clause. This takes 30–90 seconds.
+              </p>
+            </div>
+
+            <AnalysisProgress
+              stage={stage}
+              progress={progress}
+              message={message}
+              fileName={fileName}
+            />
+
+            {streamingClauses.length > 0 && (
+              <div className="mt-10">
+                <p className="text-sm text-[var(--color-text-secondary)] mb-4">
+                  {streamingClauses.length} clause{streamingClauses.length !== 1 ? 's' : ''} analysed so far…
+                </p>
+                <div className="flex flex-col gap-4">
+                  {streamingClauses.map((clause, i) => (
+                    <ClauseCard key={clause.id} clause={clause} index={i} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-          <AnalysisProgress
-            stage={stage}
-            progress={progress}
-            message={message}
-            fileName={fileName}
-          />
         </main>
       </div>
     );

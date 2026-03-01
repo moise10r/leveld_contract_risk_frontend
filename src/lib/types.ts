@@ -57,10 +57,11 @@ export interface ContractAnalysis {
 }
 
 export interface ProgressEvent {
-  event: 'progress' | 'complete' | 'error';
+  event: 'progress' | 'clause' | 'complete' | 'error';
   stage: PipelineStage;
   progress: number;
   message: string;
+  clause?: RiskClause;
   data?: ContractAnalysis;
   error?: string;
 }
