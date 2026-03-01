@@ -9,17 +9,17 @@ const FEATURES = [
   {
     icon: '🔍',
     title: 'Multi-Step AI Pipeline',
-    desc: 'Six-stage analysis: parse, chunk, identify, score, recommend, and summarise — not a single mega-prompt.',
+    desc: 'Six-stage analysis: parse, chunk, identify, score, recommend, and summarise, not a single mega-prompt.',
   },
   {
     icon: '⚖️',
     title: 'Contextual Risk Scoring',
-    desc: 'Severity is assessed in context. A £1,000 liability cap on a £500k project scores HIGH — keyword matching misses that.',
+    desc: 'Severity is assessed in context. A £1,000 liability cap on a £500k project scores HIGH, keyword matching misses that.',
   },
   {
     icon: '💡',
     title: 'Actionable Recommendations',
-    desc: 'Every risk clause comes with a specific, negotiable amendment — not generic legal disclaimers.',
+    desc: 'Every risk clause comes with a specific, negotiable amendment, not generic legal disclaimers.',
   },
 ];
 
@@ -83,7 +83,7 @@ export default function HomePage() {
 
           <p className="text-[var(--color-text-secondary)] text-lg max-w-xl mx-auto mb-4 animate-fade-in animate-delay-200">
             Upload a contract PDF or paste the text. Our AI pipeline identifies risky clauses,
-            scores their severity, and gives you specific recommendations — in under two minutes.
+            scores their severity, and gives you specific recommendations, in under two minutes.
           </p>
 
           {/* Clause type chips */}
@@ -136,7 +136,7 @@ export default function HomePage() {
       <footer className="border-t border-[var(--color-border)] px-4 sm:px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <span className="text-xs text-[var(--color-text-muted)]">
-            Powered by Claude (Anthropic)
+            Powered by leveled.ai.
           </span>
           <span className="text-xs text-[var(--color-text-muted)]">
             Not a substitute for legal advice
