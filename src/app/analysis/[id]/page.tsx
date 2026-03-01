@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { ContractAnalysis, PipelineStage, ProgressEvent } from '@/lib/types';
 import { subscribeToProgress, getAnalysis } from '@/lib/api';
 import { AnalysisProgress } from '@/components/analysis/AnalysisProgress';
@@ -12,6 +13,7 @@ type PagePhase = 'loading' | 'complete' | 'error';
 export default function AnalysisPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [phase, setPhase] = useState<PagePhase>('loading');
   const [progress, setProgress] = useState(0);
@@ -43,9 +45,12 @@ export default function AnalysisPage() {
         }
       },
       async () => {
-        // SSE error — try polling the result directly
+        // SSE error — try fetching the result (cached by React Query)
         try {
-          const analysis = await getAnalysis(id);
+          const analysis = await queryClient.fetchQuery({
+            queryKey: ['analysis', id],
+            queryFn: () => getAnalysis(id),
+          });
           if (analysis.status === 'complete') {
             setResult(analysis);
             setFileName(analysis.fileName);
